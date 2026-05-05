@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoSignal AI — Live BTC Trading Bot</title>
+  <meta name="description" content="AI-powered live BTC trading signals with real-time Binance data, portfolio simulation, and Gemini-powered chatbot." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="14" fill="url(#lg)"/>
+        <path d="M9 14 L14 8 L19 14 L14 20 Z" fill="white" opacity="0.9"/>
+        <path d="M14 8 L14 20" stroke="white" stroke-width="1.5" opacity="0.6"/>
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#7C3AED"/>
+        </linearGradient></defs>
+      </svg>
+      <span class="logo-text">CryptoSignal<span class="logo-ai"> AI</span></span>
+    </div>
+    <div class="pair-badge"><span class="pair-symbol">BTC / USDT</span><span class="pair-tf">1H</span></div>
+  </div>
+
+  <div class="header-center">
+    <div class="price-display">
+      <span id="hdr-price" class="price-value">—</span>
+      <span id="hdr-change" class="price-change">—</span>
+      <span id="hdr-high" class="price-meta">H: —</span>
+      <span id="hdr-low"  class="price-meta">L: —</span>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div id="live-badge" class="live-badge connecting"><span class="live-dot"></span><span id="live-text">Connecting…</span></div>
+    <button id="open-sim-btn" class="sim-trigger-btn" title="Portfolio Simulator">
+      📊 Simulate
+    </button>
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tab-live" onclick="switchMode('live')">LIVE</button>
+      <button class="mode-tab" id="tab-hist" onclick="switchMode('hist')">HISTORICAL</button>
+    </div>
+    <div class="candle-selector" id="hist-selector" style="display:none">
+      <button class="tf-btn" data-n="200">200</button>
+      <button class="tf-btn active" data-n="500">500</button>
+      <button class="tf-btn" data-n="1000">1000</button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ TICKER BAR ═══════════════════════════════════════ -->
+<div class="ticker-bar">
+  <div class="ticker-item"><span class="tick-label">OPEN</span><span class="tick-val" id="tick-open">—</span></div>
+  <div class="ticker-item"><span class="tick-label">HIGH</span><span class="tick-val green" id="tick-high">—</span></div>
+  <div class="ticker-item"><span class="tick-label">LOW</span><span class="tick-val red" id="tick-low">—</span></div>
+  <div class="ticker-item"><span class="tick-label">CLOSE</span><span class="tick-val" id="tick-close">—</span></div>
+  <div class="ticker-item"><span class="tick-label">VOLUME</span><span class="tick-val" id="tick-vol">—</span></div>
+  <div class="ticker-item"><span class="tick-label">TRADES</span><span class="tick-val" id="tick-trades">—</span></div>
+  <div class="ticker-divider"></div>
+  <div class="ticker-item"><span class="tick-label">AI SIGNAL</span><span class="tick-val" id="tick-signal">—</span></div>
+  <div class="ticker-item"><span class="tick-label">CONFIDENCE</span><span class="tick-val" id="tick-conf">—</span></div>
+  <div class="ticker-item"><span class="tick-label">UPDATED</span><span class="tick-val" id="tick-updated">—</span></div>
+</div>
+
+<!-- ═══ STATS ROW ════════════════════════════════════════ -->
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-body">
+    <div class="stat-label">Test Profit</div><div class="stat-value" id="stat-profit">—</div><div class="stat-sub" id="stat-profit-detail">Win Rate: —</div>
+  </div></div>
+  <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-body">
+    <div class="stat-label">Backtest Win Rate</div><div class="stat-value" id="stat-winrate">—</div><div class="stat-sub" id="stat-trades">Trades: —</div>
+  </div></div>
+  <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-body">
+    <div class="stat-label">Backtest P&amp;L</div><div class="stat-value" id="stat-pnl">—</div><div class="stat-sub" id="stat-drawdown">Max DD: —</div>
+  </div></div>
+  <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-body">
+    <div class="stat-label">Live AI Signal</div><div class="stat-value" id="stat-signal">—</div><div class="stat-sub" id="stat-conf">Confidence: —</div>
+  </div></div>
+  <div class="stat-card"><div class="stat-icon">🔬</div><div class="stat-body">
+    <div class="stat-label">Model Features</div><div class="stat-value" id="stat-features">—</div><div class="stat-sub" id="stat-lookahead">Lookahead: —</div>
+  </div></div>
+</div>
+
+<!-- ═══ MAIN LAYOUT ══════════════════════════════════════ -->
+<div class="main-layout">
+  <div class="chart-area">
+    <div class="chart-toolbar">
+      <div class="chart-title">
+        <span id="chart-mode-label">Live BTC/USDT · 1H</span>
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-dot buy"></span>BUY</span>
+          <span class="legend-item"><span class="legend-dot sell"></span>SELL</span>
+          <span class="legend-item"><span class="legend-dot ema21"></span>EMA 21</span>
+          <span class="legend-item"><span class="legend-dot ema50"></span>EMA 50</span>
+          <span class="legend-item live-candle-legend"><span class="legend-dot live-dot-sm"></span>Live</span>
+        </div>
+      </div>
+      <div class="chart-controls">
+        <label class="toggle-label"><input type="checkbox" id="toggle-ema" checked /><span>EMA</span></label>
+        <label class="toggle-label"><input type="checkbox" id="toggle-signals" checked /><span>Signals</span></label>
+      </div>
+    </div>
+    <div id="chart-container"></div>
+    <div id="volume-container"></div>
+  </div>
+
+  <div class="sidebar">
+    <!-- Live Signal -->
+    <div class="panel signal-panel">
+      <div class="panel-header"><span class="panel-title">Live AI Signal</span><div class="pulse-dot" id="pulse-dot"></div></div>
+      <div class="signal-display">
+        <div id="big-signal" class="big-signal HOLD">HOLD</div>
+        <div id="hold-reason" class="hold-reason">Waiting for signal…</div>
+        <div class="signal-price">@ <span id="sig-price">$—</span></div>
+        <div class="signal-ts" id="sig-ts">—</div>
+      </div>
+      <div class="confidence-section">
+        <div class="conf-row"><span class="conf-label">Confidence</span><span class="conf-value" id="conf-value">0%</span></div>
+        <div class="conf-bar-container"><div class="conf-bar" id="conf-bar" style="width:0%"></div></div>
+      </div>
+      <div class="prob-bars">
+        <div class="prob-row"><span class="prob-label buy-text">BUY</span><div class="prob-track"><div class="prob-fill buy-fill" id="prob-buy-bar" style="width:0%"></div></div><span class="prob-num" id="prob-buy-val">0%</span></div>
+        <div class="prob-row"><span class="prob-label sell-text">SELL</span><div class="prob-track"><div class="prob-fill sell-fill" id="prob-sell-bar" style="width:0%"></div></div><span class="prob-num" id="prob-sell-val">0%</span></div>
+      </div>
+      <div class="agreement-section">
+        <div class="agree-title">Model Consensus</div>
+        <div class="agree-row">
+          <div class="model-vote"><span class="model-name">RF</span><span class="vote-badge" id="vote-rf-val">—</span></div>
+          <div class="model-vote"><span class="model-name">XGB</span><span class="vote-badge" id="vote-xgb-val">—</span></div>
+          <div class="model-vote"><span class="model-name">LGB</span><span class="vote-badge" id="vote-lgb-val">—</span></div>
+        </div>
+        <div class="agreement-meter">
+          <span class="agree-label">Agreement</span>
+          <div class="agree-pips" id="agree-pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+        </div>
+      </div>
+    </div>
+    <!-- Model Performance -->
+    <div class="panel perf-panel">
+      <div class="panel-header"><span class="panel-title">Model Performance</span></div>
+      <div class="model-rows">
+        <div class="model-row-item"><span class="model-name-text">Random Forest</span><div class="model-acc-bar-wrap"><div class="model-acc-bar rf-bar"  id="bar-rf"  style="width:0%"></div></div><span class="model-acc-val" id="acc-rf">—</span></div>
+        <div class="model-row-item"><span class="model-name-text">XGBoost</span><div class="model-acc-bar-wrap"><div class="model-acc-bar xgb-bar" id="bar-xgb" style="width:0%"></div></div><span class="model-acc-val" id="acc-xgb">—</span></div>
+        <div class="model-row-item"><span class="model-name-text">LightGBM</span><div class="model-acc-bar-wrap"><div class="model-acc-bar lgb-bar" id="bar-lgb" style="width:0%"></div></div><span class="model-acc-val" id="acc-lgb">—</span></div>
+        <div class="model-row-item ensemble-row"><span class="model-name-text">⚡ Ensemble</span><div class="model-acc-bar-wrap"><div class="model-acc-bar ens-bar" id="bar-ens" style="width:0%"></div></div><span class="model-acc-val" id="acc-ens">—</span></div>
+      </div>
+    </div>
+    <!-- Distribution -->
+    <div class="panel dist-panel">
+      <div class="panel-header"><span class="panel-title">Signal Distribution (Training)</span></div>
+      <div class="dist-bars">
+        <div class="dist-row"><span class="dist-label buy-text">BUY</span><div class="dist-track"><div class="dist-fill buy-fill" id="dist-buy" style="width:0%"></div></div><span class="dist-val" id="dist-buy-val">—</span></div>
+        <div class="dist-row"><span class="dist-label sell-text">SELL</span><div class="dist-track"><div class="dist-fill sell-fill" id="dist-sell" style="width:0%"></div></div><span class="dist-val" id="dist-sell-val">—</span></div>
+      </div>
+      <div class="dist-meta" id="dist-meta"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SIGNAL TABLE ═════════════════════════════════════ -->
+<div class="table-section">
+  <div class="table-header">
+    <h2 class="table-title">Signal History</h2>
+    <div class="table-filters">
+      <span class="filter-badge active" data-filter="all">All</span>
+      <span class="filter-badge" data-filter="BUY">BUY</span>
+      <span class="filter-badge" data-filter="SELL">SELL</span>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="signal-table">
+      <thead><tr><th>Timestamp</th><th>Price</th><th>Signal</th><th>Confidence</th><th>RF</th><th>XGB</th><th>LGB</th><th>Consensus</th><th>Exp. Return</th></tr></thead>
+      <tbody id="signal-table-body"><tr><td colspan="9" class="loading-row">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SIMULATION MODAL
+     ═══════════════════════════════════════════════════════ -->
+<div id="sim-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title-row">
+        <span class="modal-title-icon">📊</span>
+        <div>
+          <h2 class="modal-title">Portfolio Simulator</h2>
+          <p class="modal-subtitle">Backtest the AI model with custom capital &amp; date range (includes 0.1% fees)</p>
+        </div>
+      </div>
+      <button id="sim-close-btn" class="modal-close-btn">✕</button>
+    </div>
+
+    <!-- Inputs -->
+    <div class="sim-inputs">
+      <div class="sim-input-group">
+        <label class="sim-label">Start Date</label>
+        <input type="date" id="sim-start" class="sim-date-input" />
+      </div>
+      <div class="sim-input-group">
+        <label class="sim-label">End Date</label>
+        <input type="date" id="sim-end" class="sim-date-input" />
+      </div>
+      <div class="sim-input-group">
+        <label class="sim-label">Initial Capital (USD)</label>
+        <div class="sim-capital-wrap">
+          <span class="sim-dollar">$</span>
+          <input type="number" id="sim-capital" class="sim-capital-input" value="10000" min="100" step="100" />
+        </div>
+      </div>
+      <button id="sim-run-btn" class="sim-run-btn">▶ Run Simulation</button>
+    </div>
+
+    <div id="sim-error" class="sim-error hidden"></div>
+
+    <!-- Results -->
+    <div id="sim-results" class="hidden">
+      <div class="sim-section-title">Simulation Results <span class="sim-fee-note" id="sim-fee-note"></span></div>
+
+      <!-- Stats grid -->
+      <div class="sim-stats-grid">
+        <div class="sim-stat-card"><div class="sim-stat-label">Initial Capital</div><div class="sim-stat-value" id="sim-s-capital">—</div></div>
+        <div class="sim-stat-card highlight"><div class="sim-stat-label">Final Equity</div><div class="sim-stat-value" id="sim-s-equity">—</div></div>
+        <div class="sim-stat-card highlight"><div class="sim-stat-label">Total Return</div><div class="sim-stat-value" id="sim-s-return">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Buy &amp; Hold Return</div><div class="sim-stat-value" id="sim-s-bh">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Total Trades</div><div class="sim-stat-value" id="sim-s-trades">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Win Rate</div><div class="sim-stat-value" id="sim-s-winrate">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Avg Win</div><div class="sim-stat-value green" id="sim-s-avgwin">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Avg Loss</div><div class="sim-stat-value red" id="sim-s-avgloss">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Max Drawdown</div><div class="sim-stat-value" id="sim-s-maxdd">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Sharpe Ratio</div><div class="sim-stat-value" id="sim-s-sharpe">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Profit Factor</div><div class="sim-stat-value" id="sim-s-pf">—</div></div>
+        <div class="sim-stat-card"><div class="sim-stat-label">Total Fees</div><div class="sim-stat-value" id="sim-s-fees">—</div></div>
+      </div>
+
+      <!-- Signal breakdown -->
+      <div class="sim-signal-breakdown" id="sim-signal-breakdown"></div>
+
+      <!-- Equity curve chart -->
+      <div class="sim-section-title" style="margin-top:20px">Portfolio Equity Curve <span class="chart-legend-note"><span style="color:#3B82F6">—</span> Equity &nbsp; <span style="color:rgba(245,158,11,0.6)">- -</span> Initial Capital</span></div>
+      <div id="sim-equity-chart" class="sim-equity-chart"></div>
+
+      <!-- Trades table -->
+      <div class="sim-section-title" style="margin-top:20px">
+        Trade Log
+        <span id="sim-trade-count" class="sim-trade-count"></span>
+      </div>
+      <div class="sim-trades-scroll">
+        <table class="signal-table">
+          <thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Entry $</th><th>Exit $</th><th>Return %</th><th>P&amp;L $</th><th>Hold</th></tr></thead>
+          <tbody id="sim-trades-tbody"><tr><td colspan="8" class="loading-row">Run simulation to see trades</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CHATBOT WIDGET
+     ═══════════════════════════════════════════════════════ -->
+<!-- Floating action button -->
+<button id="chat-fab" class="chat-fab" title="Ask AI about Bitcoin">
+  <span class="chat-fab-icon">💬</span>
+  <span class="chat-fab-label">Ask AI</span>
+</button>
+
+<!-- Chat window -->
+<div id="chat-window" class="chat-window hidden">
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="chat-avatar">⚡</div>
+      <div>
+        <div class="chat-name">CryptoSignal AI</div>
+        <div class="chat-subtitle" id="chat-subtitle">Powered by Gemini</div>
+      </div>
+    </div>
+    <div class="chat-header-right">
+      <button class="chat-settings-btn" onclick="clearApiKey()" title="Change API Key">🔑</button>
+      <button id="chat-close-btn" class="chat-close-btn">✕</button>
+    </div>
+  </div>
+
+  <!-- API Key section (shown when no key) -->
+  <div id="chat-key-section" class="chat-key-section">
+    <div class="key-icon">🔑</div>
+    <div class="key-title">Enter Gemini API Key</div>
+    <div class="key-subtitle">Get your free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></div>
+    <input type="password" id="chat-api-key-input" class="key-input" placeholder="AIza…" autocomplete="off" />
+    <button id="chat-save-key-btn" class="key-save-btn">Connect →</button>
+    <button id="chat-clear-key-btn" class="key-clear-btn" style="display:none"></button>
+  </div>
+
+  <!-- Chat body (shown when key is set) -->
+  <div id="chat-body" class="chat-body hidden">
+    <div id="chat-messages" class="chat-messages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chat-input" class="chat-input" placeholder="Ask about Bitcoin…" maxlength="500" autocomplete="off" />
+      <button id="chat-send-btn" class="chat-send-btn">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOASTS ════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<script src="/static/js/chart.js"></script>
+<script src="/static/js/simulator.js"></script>
+<script src="/static/js/chatbot.js"></script>
+</body>
+</html>
